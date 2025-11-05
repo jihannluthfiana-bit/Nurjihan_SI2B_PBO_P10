@@ -1,0 +1,33 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once 'koneksi.php';
+
+$db = new database();
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    $user_data = $db->cek_login($username);
+
+    if ($user_data && $password === $user_data['password']) {
+        
+        $_SESSION['id_user'] = $user_data['id_user'];
+        $_SESSION['username'] = $user_data['username'];
+        $_SESSION['tipe_user'] = $user_data['tipe_user'];
+
+        header("Location: index.php");
+        exit;
+    } else {
+        header("Location: login.php?error=1");
+        exit;
+    }
+} else {
+    header("Location: login.php");
+    exit;
+}
+?>
